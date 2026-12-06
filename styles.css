@@ -3,7 +3,6 @@
   --navy: #02184e;
   --cobalt: #004ada;
   --bright-blue: #0969fe;
-  --pale-blue: #f4f7ff;
 
   --bg: #1a1d23;
   --surface: #1c1f26;
@@ -85,7 +84,6 @@ body::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: 
   padding: 8px 12px 8px 18px; border-radius: 18px;
   background: var(--surface); border: 1px solid transparent; box-shadow: var(--raised-sm);
 }
-.mark { display: block; flex: none; }
 .brand { display: flex; align-items: center; flex: none; width: 176px; min-height: 44px; border-radius: 8px; }
 .brand img { display: block; width: 100%; height: auto; }
 .nav-links { display: flex; gap: 4px; }
@@ -270,12 +268,11 @@ input[type="text"]:focus, input[type="email"]:focus, textarea:focus {
 .lord { text-transform: uppercase; font-size: .86em; letter-spacing: .06em; }
 
 /* ---------- Footer ---------- */
-.footer { position: relative; padding: 32px 0 36px; }
+.footer { position: relative; padding: 24px 0 32px; }
 .footer::before { content: ""; position: absolute; left: var(--gutter); right: var(--gutter); top: 0; height: 2px; max-width: calc(var(--max) - 2 * var(--gutter)); margin: 0 auto; border-radius: 2px; background: var(--sh-d); box-shadow: 0 1px 0 var(--rim); }
-.footer .brand { width: 112px; padding: 4px; background: var(--pale-blue); }
-:root[data-theme="light"] .footer .brand { background: transparent; }
+.footer .brand { width: 152px; }
 .footer-row { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px; }
-.footer-brand { display: grid; gap: 12px; }
+.footer-brand { display: grid; gap: 6px; }
 .footer-verse { max-width: 46ch; }
 .footer p { color: var(--ink-3); font-size: .9rem; }
 

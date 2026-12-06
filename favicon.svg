@@ -1,4 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <rect width="32" height="32" rx="7" fill="#2a5fe6"/>
-  <path transform="translate(6 3.5) scale(.5)" fill="#fff" fill-rule="evenodd" d="M10 4H15V9H17.5V4H22.5V9H25V4H30V10L33 46H7L10 10Z M16 46V35a4 4 0 0 1 8 0V46Z M19 19h2v9h-2Z"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="107 1 340 340">
+  <title>StrongTower</title>
+  <style>
+    @media (prefers-color-scheme: dark) {
+      .pillar-light { fill: #528dff; }
+      .pillar-mid { fill: #9cbbff; }
+      .pillar-high { fill: #f4f7ff; }
+    }
+  </style>
+  <path class="pillar-light" fill="#0969FE" d="M142 286 228 238V324H142Z"/>
+  <path class="pillar-mid" fill="#004ADA" d="M191 213 321 132V324H258V203L191 242Z"/>
+  <path class="pillar-high" fill="#02184E" d="M256 117 407 18 412 324H350V94L256 151Z"/>
 </svg>
