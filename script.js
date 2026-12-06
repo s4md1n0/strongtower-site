@@ -11,11 +11,16 @@ const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 
 // ---------- Theme toggle ----------
+const syncThemeColor = () => {
+  const color = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();
+  $('meta[name="theme-color"]').content = color;
+};
+syncThemeColor();
 $("#theme").addEventListener("click", () => {
   const next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
   document.documentElement.dataset.theme = next;
   try { localStorage.setItem("st-theme", next); } catch (e) {}
-  $('meta[name="theme-color"]').content = next === "light" ? "#e5e9f0" : "#1a1d23";
+  syncThemeColor();
 });
 
 // ---------- Nav: scrolled state + mobile drawer ----------
