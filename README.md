@@ -1,6 +1,6 @@
 # Strongtower Consulting website
 
-Static site (HTML, CSS, vanilla JS). No build step, no dependencies.
+Static site (HTML, CSS, vanilla JS). No dependencies or compilation.
 
 ## Preview locally
 
@@ -25,26 +25,19 @@ Then open http://localhost:4173.
 
 Until the Org ID is set, the form opens the visitor's email app addressed to `CONFIG.contactEmail`.
 
-## Deploy (GitHub Pages, free)
+## Deploy to Vercel
 
-1. Create a GitHub repo and push this folder. The file `CNAME` (contains `strongtowersec.com`) must be in the repo root.
-2. Repo → Settings → Pages → Source: deploy from the `main` branch, `/` root. Set the custom domain to `strongtowersec.com` and tick "Enforce HTTPS" once it becomes available.
-3. Change DNS at GoDaddy (below). HTTPS certificate is issued automatically after DNS propagates (can take up to an hour).
+1. Import [s4md1n0/strongtower-site](https://github.com/s4md1n0/strongtower-site) into a Vercel Pro team. Use the repository root, the **Other** framework preset, and `main` as the production branch.
+2. Vercel reads the build settings from `vercel.json` and publishes the HTML, CSS, JavaScript, and SVG files in `dist/`. Once the Git integration is connected, pushes to other branches create previews.
+3. Open the Vercel deployment URL and check navigation, mobile layout, and contact form validation. If you send a test inquiry, confirm receipt in Salesforce before switching domains.
 
-Free GitHub Pages needs a public repo. The site is static marketing content, so that is fine; just never commit secrets.
+### Switch the custom domain
 
-## DNS at GoDaddy: do not break email
+1. Save the current GoDaddy website DNS records so they can be restored if needed. Keep GitHub Pages enabled during the cutover.
+2. Add `strongtowersec.com` and `www.strongtowersec.com` to the Vercel project. Set `www` to redirect to `strongtowersec.com`.
+3. In GoDaddy, replace the GitHub Pages `@` A records and the `www` CNAME with the values Vercel shows for the project. Preserve the Google Workspace MX, verification, SPF, DKIM, and DMARC records, plus `_domainconnect`.
+4. Verify HTTPS on both hostnames, the `www` redirect, and Google MX resolution. If the site cutover fails, restore the saved website records. Once the Vercel site is stable, retire the GitHub Pages deployment.
 
-Email for this domain runs on Google (MX = `aspmx.l.google.com`). Leave all of these alone:
-**MX** (all five Google records), **TXT** records (SPF `v=spf1 ...`, `google-site-verification`, DMARC at `_dmarc`), and **`google._domainkey`** (DKIM).
+## StrongTower Labs
 
-Change only the website records:
-
-| Type | Name | Value |
-|---|---|---|
-| A | `@` | delete the two GoDaddy parking IPs (`13.248.243.5`, `76.223.105.230`) and add `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153` |
-| CNAME | `www` | change from `strongtowersec.com` to `<your-github-username>.github.io` |
-
-Leave the `_domainconnect` CNAME alone. After the change, `dig +short A strongtowersec.com` should list the four GitHub IPs, and `dig +short MX strongtowersec.com` should still list the five Google servers.
-
-Updating the site later: edit, `git commit`, `git push`. It redeploys in about a minute.
+Add the first demo at `/labs` and include its files in the static build. Use a Vercel Function at `/api/demo` to validate and rate-limit requests before calling the separately hosted n8n workflow. Store the webhook URL and authentication secret in Vercel server-side environment variables. Use fictional Atlas Industries data for public demos.
