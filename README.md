@@ -9,7 +9,7 @@ npm ci
 npm run dev
 ```
 
-Use Node.js 24 and open http://localhost:4321. To exercise the Labs API locally, run the site through Vercel dev with the preview workflow environment variables.
+Use Node.js 26 and open http://localhost:4321. To exercise the Labs API locally, run the site through Vercel dev with the preview workflow environment variables.
 
 ## Before launch: edit these
 
