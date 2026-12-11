@@ -1,0 +1,51 @@
+---
+import SiteHeader from "../components/SiteHeader.astro";
+import SiteFooter from "../components/SiteFooter.astro";
+import "../styles/site.css";
+
+interface Props {
+  title: string;
+  description: string;
+  home?: boolean;
+}
+
+const { title, description, home = false } = Astro.props;
+---
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{title}</title>
+    <meta name="description" content={description}>
+    <meta name="theme-color" content="#E5E9F0">
+    {home && (
+      <>
+        <meta property="og:title" content="StrongTower Consulting">
+        <meta property="og:description" content="Salesforce consulting, custom software, and AI-powered workflows.">
+        <meta property="og:type" content="website">
+        <meta property="og:url" content="https://strongtowersec.com/">
+      </>
+    )}
+    <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml" sizes="any">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <script is:inline>
+      // Apply the saved theme before first paint.
+      try {
+        const theme = localStorage.getItem("st-theme");
+        if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <SiteHeader home={home} />
+    <slot />
+    <SiteFooter home={home} />
+    <script>
+      import "../scripts/site.js";
+    </script>
+  </body>
+</html>

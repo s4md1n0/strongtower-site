@@ -1,0 +1,13 @@
+---
+interface Props {
+  as?: "article" | "aside" | "div" | "nav" | "section";
+  class?: string;
+  "aria-label"?: string;
+  "aria-labelledby"?: string;
+}
+
+const { as: Element = "div", class: className, ...attributes } = Astro.props;
+---
+<Element class:list={["surface", className]} {...attributes}>
+  <slot />
+</Element>

@@ -1,0 +1,24 @@
+---
+const { home } = Astro.props;
+---
+  <footer class="footer">
+    <div class="wrap footer-row">
+      <div class="footer-brand">
+        <a class="brand" href={home ? "#top" : "/"} aria-label={home ? "StrongTower, back to top" : "StrongTower home"}>
+          <img src="/strongtower-ascension-horizontal.svg" width="758" height="146" alt="StrongTower" loading="lazy">
+        </a>
+        <p class="footer-verse">“The name of the <span class="lord">Lord</span> is a strong tower.” Proverbs&nbsp;18:10</p>
+      </div>
+      <p>© <span id="year">2026</span> StrongTower Consulting</p>
+    </div>
+    <!-- Verse anchor: hover, focus or tap to read -->
+    <aside class="verse" id="verse">
+      <div class="verse-card" id="verse-card" role="region" aria-label="Bible verse">
+        <p class="verse-text">The name of the <span class="lord">Lord</span> is a strong tower: the righteous runneth into it, and is safe.</p>
+        <p class="verse-ref">Proverbs 18:10 (KJV)</p>
+      </div>
+      <button class="verse-btn" id="verse-btn" type="button" aria-expanded="false" aria-controls="verse-card" aria-label="Show Bible verse: Proverbs 18:10">
+        <img src="/favicon.svg?v=2" width="26" height="26" alt="">
+      </button>
+    </aside>
+  </footer>

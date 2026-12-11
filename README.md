@@ -1,26 +1,27 @@
 # Strongtower Consulting website
 
-Static site (HTML, CSS, vanilla JS). No dependencies or compilation.
+Astro builds the homepage and Labs as static pages. Both share the site layout, navigation, footer, and surface styles. The Atlas API runs as a standalone Vercel Function.
 
 ## Preview locally
 
 ```bash
-python3 -m http.server 4173 --directory .
+npm ci
+npm run dev
 ```
 
-Then open http://localhost:4173.
+Use Node.js 24 and open http://localhost:4321. To exercise the Labs API locally, run the site through Vercel dev with the preview workflow environment variables.
 
 ## Before launch: edit these
 
-- `script.js` → `CONFIG.contactEmail` (your real address on the domain) and `CONFIG.sfOrgId` (Salesforce Org ID for Web-to-Lead; see below).
-- `index.html` → copy for services, "Typical projects", and About. Replace with real details and, when you have them, real case studies.
-- `index.html` → `og:url` and the footer if the domain changes.
+- `src/scripts/contact.js` → `CONFIG.contactEmail` and `CONFIG.sfOrgId` (Salesforce Org ID for Web-to-Lead; see below).
+- `src/pages/index.astro` → copy for services, "Typical projects", and About.
+- `src/layouts/SiteLayout.astro` → `og:url` if the domain changes.
 
 ## Contact form → Salesforce leads
 
 1. In Salesforce: Setup → search "Web-to-Lead" → enable it.
 2. Setup → Company Information → copy the **Salesforce.com Organization ID**.
-3. Paste it into `CONFIG.sfOrgId` in `script.js`.
+3. Paste it into `CONFIG.sfOrgId` in `src/scripts/contact.js`.
 4. Submit a test message; a Lead should appear with Lead Source = Web.
 
 Until the Org ID is set, the form opens the visitor's email app addressed to `CONFIG.contactEmail`.
@@ -28,7 +29,7 @@ Until the Org ID is set, the form opens the visitor's email app addressed to `CO
 ## Deploy to Vercel
 
 1. Import [s4md1n0/strongtower-site](https://github.com/s4md1n0/strongtower-site) into a Vercel Pro team. Use the repository root, the **Other** framework preset, and `main` as the production branch.
-2. Vercel reads the build settings from `vercel.json` and publishes the HTML, CSS, JavaScript, and SVG files in `dist/`. Once the Git integration is connected, pushes to other branches create previews.
+2. Vercel runs Astro using `vercel.json`, publishes `dist/`, and builds the Atlas API from `api/atlas.mjs`. The **Other** preset keeps the standalone function and Astro output in the same deployment. Once Git is connected, pushes to other branches create previews.
 3. Open the Vercel deployment URL and check navigation, mobile layout, and contact form validation. If you send a test inquiry, confirm receipt in Salesforce before switching domains.
 
 ### Switch the custom domain
