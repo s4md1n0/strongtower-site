@@ -32,9 +32,10 @@ function readSession(token, secret) {
   }
 }
 
-async function interpret(message, orderId) {
+async function interpret(request, message, orderId) {
   const model = process.env.ATLAS_AI_MODEL;
-  const key = process.env.AI_GATEWAY_API_KEY || process.env.VERCEL_OIDC_TOKEN;
+  const oidc = process.env.VERCEL === "1" ? request.headers.get("x-vercel-oidc-token") : null;
+  const key = process.env.AI_GATEWAY_API_KEY || oidc || process.env.VERCEL_OIDC_TOKEN;
   if (!model || !key) return undefined;
 
   try {
@@ -55,7 +56,10 @@ async function interpret(message, orderId) {
         ],
       }),
     });
-    if (!result.ok) return undefined;
+    if (!result.ok) {
+      console.warn("Atlas AI Gateway request failed", result.status);
+      return undefined;
+    }
     const data = await result.json();
     const output = JSON.parse(data.choices[0].message.content);
     return {
@@ -99,7 +103,7 @@ export default {
 
     try {
       const prompt = action === "message" ? message : "";
-      const interpretation = prompt ? await interpret(prompt, session.state.orderId) : undefined;
+      const interpretation = prompt ? await interpret(request, prompt, session.state.orderId) : undefined;
       const upstream = await fetch(endpoint, {
         method: "POST",
         signal: AbortSignal.timeout(9000),
