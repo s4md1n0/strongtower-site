@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Atlas Industries Support Demo | StrongTower Labs</title>
+  <meta name="description" content="Try the Atlas Industries support workflow. Look up a sample order and open a simulated Salesforce case.">
+  <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css?v=3">
+  <link rel="stylesheet" href="/labs/labs.css">
+  <script>
+    try { var theme = localStorage.getItem("st-theme"); if (theme) document.documentElement.dataset.theme = theme; } catch (error) {}
+  </script>
+  <script src="/labs/labs.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="nav">
+    <a class="brand" href="/" aria-label="StrongTower home">
+      <img src="/strongtower-ascension-horizontal.svg" width="758" height="146" alt="StrongTower">
+    </a>
+    <a class="labs-home" href="/">Back to site</a>
+  </header>
+
+  <main class="wrap labs-main" id="main">
+    <header class="labs-intro">
+      <p class="labs-label">StrongTower Labs</p>
+      <h1>Atlas Industries<br>support demo</h1>
+      <p>Check a sample order, report missing items and see the case a support team would receive in Salesforce.</p>
+    </header>
+
+    <div class="labs-grid">
+      <section class="labs-panel labs-chat" aria-labelledby="chat-title">
+        <header class="labs-panel-head">
+          <h2 id="chat-title">Atlas Support</h2>
+          <button class="labs-text-button" id="reset" type="button" disabled>Reset demo</button>
+        </header>
+        <div class="labs-log" id="chat-log" role="log" aria-label="Conversation" tabindex="0">
+          <p class="labs-bubble">Hi, I’m the Atlas support assistant. Ask me about a sample order or tell me what’s missing from a delivery.</p>
+        </div>
+        <div class="labs-compose">
+          <p class="labs-status" id="status" role="status"></p>
+          <div class="labs-suggestions" aria-label="Sample messages">
+            <button type="button" disabled data-message="Where’s order AT-1042?">Check order AT-1042</button>
+            <button type="button" disabled data-message="I received only 8 of 10 units on order AT-1042.">Report 2 missing units</button>
+          </div>
+          <form class="labs-form" id="chat-form">
+            <label for="message">Your message</label>
+            <div class="labs-input-row">
+              <input type="text" id="message" maxlength="400" placeholder="Ask about a sample order" required disabled aria-describedby="sample-data">
+              <button class="btn btn-sm" id="send" type="submit" disabled>Send</button>
+            </div>
+          </form>
+          <p id="sample-data" class="labs-note">Use fictional data only. Try order AT-1042 or AT-1038.</p>
+          <noscript>Enable JavaScript to run this demo.</noscript>
+        </div>
+      </section>
+
+      <aside class="labs-panel labs-records" aria-labelledby="records-title">
+        <header class="labs-panel-head"><h2 id="records-title">Workflow result</h2></header>
+        <div class="labs-records-body">
+          <section aria-labelledby="order-title">
+            <h3 id="order-title">Sample order</h3>
+            <p id="order-empty" class="labs-note">Look up an order to see its details here.</p>
+            <dl id="order" class="labs-details" hidden></dl>
+          </section>
+
+          <section aria-labelledby="case-title">
+            <h3 id="case-title">Salesforce case simulator</h3>
+            <p id="case-empty" class="labs-note">Report a shortage to preview a case before opening it.</p>
+            <div id="case-record" hidden>
+              <dl id="case-details" class="labs-details"></dl>
+              <p id="case-description" class="labs-description"></p>
+              <div class="labs-case-actions" id="case-actions" hidden>
+                <button class="btn btn-sm" id="confirm" type="button">Open simulated case</button>
+                <button class="labs-text-button" id="discard" type="button">Discard draft</button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </aside>
+    </div>
+
+    <footer class="labs-footer">
+      <p>n8n handles the order lookup and case creation using simulated Salesforce data.</p>
+      <a href="/#contact">Talk to StrongTower</a>
+    </footer>
+  </main>
+</body>
+</html>
