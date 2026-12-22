@@ -47,6 +47,7 @@ async function interpret(request, message, state) {
         model,
         max_tokens: 100,
         response_format: { type: "json_object" },
+        providerOptions: { gateway: { zeroDataRetention: true } },
         messages: [
           {
             role: "system",
