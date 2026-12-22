@@ -13,24 +13,18 @@ Use Node.js 26 and open http://localhost:4321. To exercise the Labs API locally,
 
 ## Before launch: edit these
 
-- `src/scripts/contact.js` → `CONFIG.contactEmail` and `CONFIG.sfOrgId` (Salesforce Org ID for Web-to-Lead; see below).
 - `src/pages/index.astro` → copy for services, "Typical projects", and About.
 - `src/layouts/SiteLayout.astro` → `og:url` if the domain changes.
 
-## Contact form → Salesforce leads
+## Contact
 
-1. In Salesforce: Setup → search "Web-to-Lead" → enable it.
-2. Setup → Company Information → copy the **Salesforce.com Organization ID**.
-3. Paste it into `CONFIG.sfOrgId` in `src/scripts/contact.js`.
-4. Submit a test message; a Lead should appear with Lead Source = Web.
-
-Until the Org ID is set, the form opens the visitor's email app addressed to `CONFIG.contactEmail`.
+The contact form prepares a draft in the visitor’s email app. Update the address in `src/pages/index.astro` if it changes.
 
 ## Deploy to Vercel
 
 1. Import [s4md1n0/strongtower-site](https://github.com/s4md1n0/strongtower-site) into a Vercel Pro team. Use the repository root, the **Other** framework preset, and `main` as the production branch.
 2. Vercel runs Astro using `vercel.json`, publishes `dist/`, and builds the Atlas API from `api/atlas.mjs`. The **Other** preset keeps the standalone function and Astro output in the same deployment. Once Git is connected, pushes to other branches create previews.
-3. Open the Vercel deployment URL and check navigation, mobile layout, and contact form validation. If you send a test inquiry, confirm receipt in Salesforce before switching domains.
+3. Open the Vercel deployment URL and check navigation, mobile layout, and contact form validation. If you send a test inquiry, confirm receipt in the contact inbox before switching domains.
 
 ### Switch the custom domain
 

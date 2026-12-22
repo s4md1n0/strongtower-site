@@ -31,15 +31,9 @@ const { title, description, home = false } = Astro.props;
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-    <script is:inline>
-      // Apply the saved theme before first paint.
-      try {
-        const theme = localStorage.getItem("st-theme");
-        if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;
-      } catch {}
-    </script>
   </head>
   <body>
+    <script is:inline src="/theme.js"></script>
     <a class="skip" href="#main">Skip to content</a>
     <SiteHeader home={home} />
     <slot />

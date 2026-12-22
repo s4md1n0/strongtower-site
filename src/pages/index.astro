@@ -152,21 +152,24 @@ import Surface from "../components/Surface.astro";
           <div class="contact-copy">
             <p class="label">05 / Contact</p>
             <h2>Tell us what you're trying to fix</h2>
-            <p class="lead">A few lines is plenty. You'll hear back within one business day, usually with a question or two.</p>
+            <p class="lead">Use the form to prepare an email, or write directly. We usually reply within one business day.</p>
+            <a class="form-email" id="contact-email" href="mailto:samuel.castillo@strongtowersec.com">samuel.castillo@strongtowersec.com</a>
           </div>
 
-          <form class="form" id="contact-form" novalidate>
+          <form class="form" id="contact-form" method="post" novalidate>
             <div class="field">
               <label for="name">Name</label>
-              <input id="name" name="name" type="text" autocomplete="name" required>
+              <input id="name" name="name" type="text" autocomplete="name" maxlength="80" required>
+              <p class="field-error" id="name-error" hidden></p>
             </div>
             <div class="field">
               <label for="email">Email</label>
-              <input id="email" name="email" type="email" autocomplete="email" required>
+              <input id="email" name="email" type="email" autocomplete="email" maxlength="80" required>
+              <p class="field-error" id="email-error" hidden></p>
             </div>
             <div class="field">
               <label for="company">Company <span class="opt">(optional)</span></label>
-              <input id="company" name="company" type="text" autocomplete="organization">
+              <input id="company" name="company" type="text" autocomplete="organization" maxlength="255">
             </div>
 
             <fieldset class="field chips">
@@ -179,14 +182,13 @@ import Surface from "../components/Surface.astro";
 
             <div class="field">
               <label for="message">What's going on?</label>
-              <textarea id="message" name="message" rows="4" required></textarea>
+              <textarea id="message" name="message" rows="4" maxlength="2000" required></textarea>
+              <p class="field-error" id="message-error" hidden></p>
             </div>
 
-            <!-- Honeypot: real visitors never see or fill this -->
-            <div class="hp" aria-hidden="true"><label>Leave empty <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
-
-            <button class="btn" type="submit">Send message <span aria-hidden="true">→</span></button>
+            <button class="btn" type="submit" disabled>Open email draft <span aria-hidden="true">→</span></button>
             <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
+            <noscript>Use the email address above to get in touch.</noscript>
           </form>
         </Surface>
       </div>
