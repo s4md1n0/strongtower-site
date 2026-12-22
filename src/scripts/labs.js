@@ -12,16 +12,23 @@ const discard = document.querySelector("#discard");
 const suggestions = document.querySelector("#suggestions");
 const suggestionButtons = [...suggestions.querySelectorAll("[data-message]")];
 const lookupPrompts = suggestionButtons.map(button => [button.textContent, button.dataset.message]);
+const workflowState = document.querySelector("#workflow-state");
+const workflowTrigger = document.querySelector("#workflow-trigger");
+const workflowResult = document.querySelector("#workflow-result");
 const orderDetails = document.querySelector("#order");
-const orderEmpty = document.querySelector("#order-empty");
+const matchedOrder = document.querySelector("#workflow-order");
+const draftRecord = document.querySelector("#case-draft");
+const draftDetails = document.querySelector("#draft-details");
 const records = document.querySelector("#case-record");
 const caseEmpty = document.querySelector("#case-empty");
 const caseDetails = document.querySelector("#case-details");
 const description = document.querySelector("#case-description");
-const caseActions = document.querySelector("#case-actions");
 const reviewLink = document.querySelector("#review-link");
-const caseTitle = document.querySelector("#case-title");
+const salesforceTitle = document.querySelector("#salesforce-cases-title");
+const caseNumber = document.querySelector("#case-number");
 const caseState = document.querySelector("#case-state");
+const caseSubject = document.querySelector("#case-subject");
+const savedCaseDescription = document.querySelector("#saved-case-description");
 const quantityFill = document.querySelector("#quantity-fill");
 const quantityLabel = document.querySelector("#quantity-label");
 const steps = [...document.querySelectorAll("[data-step]")];
@@ -52,14 +59,56 @@ function append(text, speaker) {
   log.scrollTop = log.scrollHeight;
 }
 
-function renderProgress(order, draft, supportCase) {
-  const complete = supportCase ? 3 : draft ? 2 : order ? 1 : 0;
+function renderProgress(complete) {
   for (const [index, step] of steps.entries()) {
     step.dataset.complete = String(index < complete);
     if (index === complete) step.setAttribute("aria-current", "step");
     else step.removeAttribute("aria-current");
     step.querySelector(".flow-mark").textContent = index < complete ? "✓" : index + 1;
   }
+}
+
+function describeOutcome(action, { order, draft, supportCase, awaiting }) {
+  if (action === "confirm" && supportCase) {
+    return ["Case confirmed", `Returned case ${supportCase.id} with status ${supportCase.status} to the Salesforce simulation.`, 4];
+  }
+  if (action === "cancel") {
+    return ["Draft discarded", "Cleared the draft. No case was added to Salesforce.", 1];
+  }
+  if (draft) {
+    return ["Draft ready", `Compared ${draft.received} received with ${draft.ordered} ordered. The case draft records ${draft.missing} missing.`, 2];
+  }
+  if (awaiting === "received" && order) {
+    return ["Waiting for quantity", `Matched ${order.id} with ${order.quantity} units ordered. Asked the customer to provide or verify the received quantity.`, 1];
+  }
+  if (awaiting === "order") {
+    return ["Waiting for order", "Asked for an order number to match the shortage to a shipment.", 1];
+  }
+  if (order) {
+    return ["Reply returned", `Returned a chat reply with ${order.id} in context.`, supportCase ? 4 : 1];
+  }
+  return ["Reply returned", "Returned a chat reply without a matched order.", 1];
+}
+
+function renderWorkflow(action, result) {
+  if (!action) {
+    workflowState.textContent = "Waiting for chat";
+    workflowTrigger.textContent = "Receives the message or case confirmation from Atlas Support.";
+    workflowResult.textContent = "Matches an order, checks reported quantities, and returns a reply or a case draft.";
+    renderProgress(0);
+    return;
+  }
+
+  workflowTrigger.textContent = {
+    confirm: "Received the customer’s confirmation.",
+    cancel: "Received the request to discard the draft.",
+    message: "Received a customer chat message.",
+  }[action];
+
+  const [label, detail, step] = describeOutcome(action, result);
+  workflowState.textContent = label;
+  workflowResult.textContent = detail;
+  renderProgress(step);
 }
 
 function showDetails(target, entries) {
@@ -95,31 +144,38 @@ function renderSuggestions(order, draft, supportCase, awaiting) {
 }
 
 function renderRecords(order, draft, supportCase, awaiting) {
-  renderProgress(order, draft, supportCase);
   renderSuggestions(order, draft, supportCase, awaiting);
+  matchedOrder.hidden = !order;
   if (order) {
-    orderEmpty.hidden = true;
-    orderDetails.hidden = false;
     showDetails(orderDetails, [["Order", order.id], ["Status", order.status], ["Delivery", order.delivery],
       ["Item", order.item], ["Quantity", order.quantity]]);
-  } else {
-    orderEmpty.hidden = false;
-    orderDetails.hidden = true;
   }
 
-  const record = supportCase || draft;
-  records.hidden = !record;
-  caseEmpty.hidden = Boolean(record);
-  caseActions.hidden = !draft;
+  draftRecord.hidden = !draft;
   reviewLink.hidden = !draft;
-  if (!record) return;
-  caseState.textContent = supportCase ? `${supportCase.status} · ${supportCase.id}` : "Draft · awaiting confirmation";
-  caseState.dataset.open = String(Boolean(supportCase));
-  quantityFill.style.inlineSize = `${record.received / record.ordered * 100}%`;
-  quantityLabel.textContent = `${record.received} of ${record.ordered} received · ${record.missing} missing`;
-  showDetails(caseDetails, [["Subject", record.subject], ["Order", record.orderId], ["Item", record.item],
-    ...(supportCase ? [["Priority", record.priority]] : [])]);
-  description.textContent = record.description;
+  if (draft) {
+    quantityFill.style.inlineSize = `${draft.received / draft.ordered * 100}%`;
+    quantityLabel.textContent = `${draft.received} of ${draft.ordered} received · ${draft.missing} missing`;
+    showDetails(draftDetails, [["Subject", draft.subject], ["Order", draft.orderId], ["Item", draft.item]]);
+    description.textContent = draft.description;
+  }
+
+  if (supportCase) {
+    caseEmpty.hidden = true;
+    records.hidden = false;
+    caseNumber.textContent = supportCase.id;
+    caseState.textContent = supportCase.status;
+    caseSubject.textContent = supportCase.subject;
+    showDetails(caseDetails, [["Order", supportCase.orderId], ["Item", supportCase.item], ["Priority", supportCase.priority]]);
+    savedCaseDescription.textContent = supportCase.description;
+  }
+}
+
+function resetRecords() {
+  renderRecords();
+  renderWorkflow(null, {});
+  records.hidden = true;
+  caseEmpty.hidden = false;
 }
 
 function sampleTurn(action, message) {
@@ -143,7 +199,7 @@ async function requestTurn(action, message) {
   if (!response?.ok) {
     if (result?.reset) {
       token = undefined;
-      renderRecords();
+      resetRecords();
     }
     throw new Error(result?.error || "The demo is temporarily unavailable.");
   }
@@ -159,20 +215,24 @@ async function turn(action, message, label) {
   controls();
   append(label || message, "you");
   status.textContent = "Working on your request…";
+  const previousWorkflowState = workflowState.textContent;
+  workflowState.textContent = "Processing";
   try {
     const result = await requestTurn(action, message);
     append(result.reply, "atlas");
     renderRecords(result.order, result.draft, result.supportCase, result.awaiting);
+    renderWorkflow(action, result);
     status.textContent = result.draft ? "Case draft ready for review." : "";
-    if (action === "confirm" && result.supportCase) caseTitle.focus({ preventScroll: true });
+    if (action === "confirm" && result.supportCase) salesforceTitle.focus();
   } catch (error) {
     append(error.message, "error");
     status.textContent = "";
+    if (workflowState.textContent === "Processing") workflowState.textContent = previousWorkflowState;
   } finally {
     busy = false;
     controls();
-    if (action === "message" || (action === "cancel" && caseActions.hidden)) input.focus({ preventScroll: true });
-    else if (!caseActions.hidden) (action === "confirm" ? confirm : discard).focus({ preventScroll: true });
+    if (action === "message" || (action === "cancel" && draftRecord.hidden)) input.focus({ preventScroll: true });
+    else if (!draftRecord.hidden) (action === "confirm" ? confirm : discard).focus({ preventScroll: true });
   }
 }
 
@@ -188,14 +248,14 @@ for (const button of suggestionButtons) {
   button.addEventListener("click", () => turn("message", button.dataset.message));
 }
 
-confirm.addEventListener("click", () => turn("confirm", "", "Open the simulated case"));
+confirm.addEventListener("click", () => turn("confirm", "", "Confirm and create the case"));
 discard.addEventListener("click", () => turn("cancel", "", "Discard the draft"));
 reset.addEventListener("click", () => {
   token = undefined;
   sampleState = undefined;
   mode.textContent = initialMode;
   log.replaceChildren(greeting.cloneNode(true));
-  renderRecords();
+  resetRecords();
   status.textContent = "";
   input.value = "";
   input.focus();
