@@ -67,10 +67,11 @@ export function runAtlasSupport({ action, message, interpretation, state, nextCa
       return { message: prompt, order, state: { orderId: order.id, awaiting: "received" } };
     }
     const missing = order.quantity - received;
+    const missingDescription = missing === 1 ? "1 unit is missing" : `${missing} units are missing`;
     const draft = {
       id: nextCaseId, orderId: order.id, item: order.item, ordered: order.quantity, received, missing,
       subject: `Short shipment on order ${order.id}`,
-      description: `Customer received ${received} of ${order.quantity} units of ${order.item}. ${missing} units are missing.`,
+      description: `Customer received ${received} of ${order.quantity} units of ${order.item}. ${missingDescription}.`,
     };
     return {
       message: `That leaves ${missing} ${missing === 1 ? "unit" : "units"} missing. I’ve drafted the case. Take a look before opening it.`,
