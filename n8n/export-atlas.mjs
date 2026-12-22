@@ -30,6 +30,7 @@ const workflow = {
   settings: {
     executionOrder: "v1", saveDataErrorExecution: "none",
     saveDataSuccessExecution: "none", saveManualExecutions: false,
+    saveExecutionProgress: false,
   },
 };
 
