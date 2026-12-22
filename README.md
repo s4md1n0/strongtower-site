@@ -41,13 +41,16 @@ Until the Org ID is set, the form opens the visitor's email app addressed to `CO
 
 ## StrongTower Labs
 
-Atlas Industries is a fictional manufacturer. The demo at `/labs` checks sample orders and opens a simulated Salesforce case after the visitor confirms a draft. The case exists in that demo session. The workflow uses no Salesforce credentials, and n8n is configured to skip execution history for the workflow.
+Atlas Industries is a fictional manufacturer. The overview at `/labs` links to workflows by department.
+
+- **Sales** at `/labs#quote-to-order` runs in the browser with sample data. Discounts above 10% require manager approval. Recording customer acceptance creates a simulated ERP order from the Salesforce quote.
+- **Customer Support** at `/labs#customer-support` shows the webhook and workflow outcome as the visitor checks sample orders and reviews a draft. After confirmation, the latest case appears in the simulated Salesforce Service Console. The case exists in that demo session. The workflow uses no Salesforce credentials, and n8n is configured to skip execution history for the workflow.
 
 1. Export the importable n8n workflow with `node n8n/export-atlas.mjs > atlas-workflow.json`. Import it into n8n.
 2. Attach a Header Auth credential to the webhook node. Use `X-Atlas-Token` as the header name and a randomly generated secret as the value. Publish the workflow and copy its production webhook URL.
 3. In the StrongTower Vercel project, set `ATLAS_N8N_URL` to that webhook URL and `ATLAS_N8N_TOKEN` to the Header Auth secret. Scope these variables to the preview branch during testing. Redeploy that branch after setting them.
 4. Track either sample order, select **Report a shortage**, and give a sample count when Atlas asks. Review the subject and quantities in the draft, then open the simulated case and check that its status is **New**. For a typed example, try `AT-1042` and report that only eight units arrived.
 
-Open `/labs?sample=1` on localhost or a Vercel preview to try the same flow with the bundled workflow.
+Open `/labs?sample=1#customer-support` on localhost or a Vercel preview to try the support flow with the bundled workflow.
 
 For AI-assisted interpretation, set `ATLAS_AI_MODEL` to an AI Gateway model ID. The function uses `AI_GATEWAY_API_KEY` or Vercel's OIDC token when configured. Sample prompts and common phrasing also work through the n8n rules. AI output can suggest an intent or extract an order ID and count. The workflow looks up the actual sample data and requires a separate confirmation to open a case.

@@ -1,82 +1,122 @@
 ---
 import SiteLayout from "../layouts/SiteLayout.astro";
 import Surface from "../components/Surface.astro";
+import QuoteToOrder from "../components/QuoteToOrder.astro";
 import "../styles/labs.css";
 ---
 <SiteLayout
-  title="Atlas Industries Support Demo | StrongTower Labs"
-  description="Try the Atlas Industries support workflow. Look up a sample order and open a simulated Salesforce case."
+  title="Atlas Industries | StrongTower Labs"
+  description="Explore how a fictional manufacturer approves discounts, sends Salesforce quotes to its ERP, and handles customer support."
 >
   <main class="wrap labs-main" id="main">
-    <header class="hero labs-intro">
-      <p class="label">StrongTower Labs</p>
-      <h1><span class="accent">Atlas Industries</span> support demo</h1>
-      <p class="lead">Try a support conversation and watch it turn into a Salesforce case.</p>
+    <header class="hero labs-intro hero-grid">
+      <div>
+        <p class="label">StrongTower Labs</p>
+        <h1><span class="accent">Atlas Industries</span></h1>
+        <p class="lead">Atlas is a fictional manufacturer of pressure sensors and flow meters for industrial customers. Its sales and support teams work in Salesforce, while operations fulfills orders in an ERP.</p>
+      </div>
+      <Surface as="nav" class="index" aria-label="Atlas workflows">
+        <p class="index-label">Explore Atlas workflows</p>
+        <ul>
+          <li><a href="#quote-to-order"><span class="t">Sales<small>Approve a discount and send the order to the ERP.</small></span><span class="arr" aria-hidden="true">↓</span></a></li>
+          <li><a href="#customer-support"><span class="t">Customer Support<small>Look up a shipment and open a Salesforce case.</small></span><span class="arr" aria-hidden="true">↓</span></a></li>
+        </ul>
+      </Surface>
     </header>
 
-    <ol class="labs-flow" aria-label="Workflow progress">
-      <li data-step="order" aria-current="step"><span class="flow-mark" aria-hidden="true">1</span><span><strong>Find order</strong><small>Sample order data</small></span></li>
-      <li data-step="draft"><span class="flow-mark" aria-hidden="true">2</span><span><strong>Draft case</strong><small>n8n workflow</small></span></li>
-      <li data-step="case"><span class="flow-mark" aria-hidden="true">3</span><span><strong>Open case</strong><small>Salesforce simulator</small></span></li>
-    </ol>
+    <QuoteToOrder />
 
-    <div class="labs-grid">
-      <Surface as="section" class="labs-chat" aria-labelledby="chat-title">
-        <header class="labs-panel-head">
-          <div><h2 id="chat-title">Atlas Support</h2><p class="labs-mode" id="mode">Demo workspace</p></div>
-          <button class="labs-text-button" id="reset" type="button" disabled>Reset demo</button>
-        </header>
-        <div class="labs-log" id="chat-log" role="log" aria-label="Conversation" tabindex="0">
-          <div class="labs-turn" data-speaker="atlas"><span class="labs-speaker">Atlas</span><p>Hi. What can I help you with today?</p></div>
-        </div>
-        <div class="labs-compose">
-          <p class="labs-status" id="status" role="status"></p>
-          <a class="labs-review" id="review-link" href="#case-title" hidden>Review the case draft ↓</a>
-          <div class="labs-suggestions" id="suggestions" role="group" aria-label="Sample messages">
-            <button class="chip" type="button" disabled data-message="Where’s order AT-1042?">Track AT-1042</button>
-            <button class="chip" type="button" disabled data-message="Where’s order AT-1038?">Track AT-1038</button>
+    <section class="labs-workflow" id="customer-support" aria-labelledby="support-title">
+      <header class="section-head labs-section-head">
+        <p class="label">Customer Support</p>
+        <h2 id="support-title">Order support</h2>
+        <p class="lead">Report a shortage in chat, see how n8n builds the draft, then confirm it and follow the case into Salesforce.</p>
+      </header>
+
+      <ol class="labs-flow labs-route" aria-label="Support workflow progress">
+        <li data-step="chat" aria-current="step"><span class="flow-mark" aria-hidden="true">1</span><span><strong>Atlas Support chat</strong><small>Customer reports an issue</small></span></li>
+        <li data-step="workflow"><span class="flow-mark" aria-hidden="true">2</span><span><strong>n8n workflow</strong><small>Looks up the order and drafts a case</small></span></li>
+        <li data-step="review"><span class="flow-mark" aria-hidden="true">3</span><span><strong>Customer review</strong><small>Confirms the case draft</small></span></li>
+        <li data-step="case"><span class="flow-mark" aria-hidden="true">4</span><span><strong>Salesforce Cases</strong><small>Support team sees the new case</small></span></li>
+      </ol>
+
+      <div class="labs-grid">
+        <Surface as="section" class="labs-chat" aria-labelledby="chat-title">
+          <header class="labs-panel-head">
+            <div><h3 id="chat-title">Atlas Support</h3><p class="labs-mode" id="mode">Demo workspace</p></div>
+            <button class="labs-text-button" id="reset" type="button" disabled>Reset demo</button>
+          </header>
+          <div class="labs-log" id="chat-log" role="log" aria-label="Conversation" tabindex="0">
+            <div class="labs-turn" data-speaker="atlas"><span class="labs-speaker">Atlas</span><p>Hi. What can I help you with today?</p></div>
           </div>
-          <form class="field labs-form" id="chat-form">
-            <label for="message">Your message</label>
-            <div class="labs-input-row">
-              <input type="text" id="message" maxlength="400" placeholder="Ask Atlas…" required disabled aria-describedby="sample-data">
-              <button class="btn btn-sm" id="send" type="submit" disabled>Send</button>
+          <div class="labs-compose">
+            <p class="labs-status" id="status" role="status"></p>
+            <a class="labs-review" id="review-link" href="#case-title" hidden>Review the case draft ↓</a>
+            <div class="labs-suggestions" id="suggestions" role="group" aria-label="Sample messages">
+              <button class="chip" type="button" disabled data-message="Where’s order AT-1042?">Track AT-1042</button>
+              <button class="chip" type="button" disabled data-message="Where’s order AT-1038?">Track AT-1038</button>
             </div>
-          </form>
-          <p id="sample-data" class="labs-note">Fictional data only · AT-1042 or AT-1038</p>
-          <noscript>Enable JavaScript to run this demo.</noscript>
-        </div>
-      </Surface>
-
-      <Surface as="aside" class="labs-records" aria-labelledby="records-title">
-        <header class="labs-panel-head"><h2 id="records-title">Case workspace</h2><span class="labs-pill">Simulation</span></header>
-        <div class="labs-records-body">
-          <section aria-labelledby="order-title">
-            <h3 id="order-title">Order</h3>
-            <p id="order-empty" class="labs-placeholder">Awaiting lookup</p>
-            <dl id="order" class="labs-details" hidden></dl>
-          </section>
-
-          <section aria-labelledby="case-title">
-            <h3 id="case-title" tabindex="-1">Salesforce case</h3>
-            <p id="case-empty" class="labs-placeholder">Awaiting a reported issue</p>
-            <div id="case-record" hidden>
-              <p class="labs-pill" id="case-state" role="status"></p>
-              <div class="labs-quantity" id="quantity" aria-label="Shipment quantities" role="group">
-                <div aria-hidden="true"><span id="quantity-fill"></span></div>
-                <p id="quantity-label"></p>
+            <form class="field labs-form" id="chat-form">
+              <label for="message">Your message</label>
+              <div class="labs-input-row">
+                <input type="text" id="message" maxlength="400" placeholder="Ask Atlas…" required disabled aria-describedby="sample-data">
+                <button class="btn btn-sm" id="send" type="submit" disabled>Send</button>
               </div>
+            </form>
+            <p id="sample-data" class="labs-note">Fictional data only · AT-1042 or AT-1038</p>
+            <noscript>Enable JavaScript to run this demo.</noscript>
+          </div>
+        </Surface>
+
+        <div class="support-destinations">
+          <Surface as="section" class="labs-records" aria-labelledby="records-title">
+            <header class="labs-panel-head">
+              <div><p class="label">Automation</p><h3 id="records-title">n8n workflow</h3></div>
+              <span class="labs-pill" id="workflow-state">Waiting for chat</span>
+            </header>
+            <ol class="support-nodes" aria-label="Workflow steps for the latest turn">
+              <li><span class="support-node-dot" aria-hidden="true"></span><div><strong>Atlas demo webhook</strong><p id="workflow-trigger">Receives the message or case confirmation from Atlas Support.</p></div></li>
+              <li><span class="support-node-dot" aria-hidden="true"></span><div><strong>Order lookup and case logic</strong><p id="workflow-result">Matches an order, checks reported quantities, and returns a reply or a case draft.</p></div></li>
+            </ol>
+            <div class="labs-records-body">
+              <section id="workflow-order" aria-labelledby="order-title" hidden>
+                <h4 id="order-title">Matched order</h4>
+                <dl id="order" class="labs-details"></dl>
+              </section>
+
+              <section id="case-draft" aria-labelledby="case-title" hidden>
+                <h4 id="case-title" tabindex="-1">Case draft</h4>
+                <div class="labs-quantity" role="group" aria-label="Shipment quantities">
+                  <div aria-hidden="true"><span id="quantity-fill"></span></div>
+                  <p id="quantity-label"></p>
+                </div>
+                <dl id="draft-details" class="labs-details"></dl>
+                <p id="case-description" class="labs-description"></p>
+                <div class="labs-case-actions">
+                  <button class="btn btn-sm" id="confirm" type="button">Confirm and create case</button>
+                  <button class="labs-text-button" id="discard" type="button">Discard draft</button>
+                </div>
+              </section>
+            </div>
+          </Surface>
+
+          <Surface as="section" class="labs-records" aria-labelledby="salesforce-cases-title">
+            <header class="labs-panel-head">
+              <div><p class="label">Salesforce · Service Console</p><h3 id="salesforce-cases-title" tabindex="-1">Cases</h3></div>
+              <span class="labs-pill">Simulation</span>
+            </header>
+            <p class="support-queue">Atlas Customer Support queue</p>
+            <p id="case-empty" class="labs-placeholder">The first confirmed case will appear here with status New.</p>
+            <div class="support-case" id="case-record" hidden>
+              <div class="support-case-header"><strong id="case-number"></strong><span class="labs-pill" id="case-state" role="status"></span></div>
+              <p class="support-case-subject" id="case-subject"></p>
               <dl id="case-details" class="labs-details"></dl>
-              <p id="case-description" class="labs-description"></p>
-              <div class="labs-case-actions" id="case-actions" hidden>
-                <button class="btn btn-sm" id="confirm" type="button">Open simulated case</button>
-                <button class="labs-text-button" id="discard" type="button">Discard draft</button>
-              </div>
+              <p id="saved-case-description" class="labs-description"></p>
             </div>
-          </section>
+          </Surface>
         </div>
-      </Surface>
-    </div>
+      </div>
+    </section>
 
   </main>
   <script>
