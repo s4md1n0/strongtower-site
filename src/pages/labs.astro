@@ -11,49 +11,61 @@ import "../styles/labs.css";
     <header class="hero labs-intro">
       <p class="label">StrongTower Labs</p>
       <h1><span class="accent">Atlas Industries</span> support demo</h1>
-      <p class="lead">Check a sample order, report missing items and see the case a support team would receive in Salesforce.</p>
+      <p class="lead">Try a support conversation and watch it turn into a Salesforce case.</p>
     </header>
+
+    <ol class="labs-flow" aria-label="Workflow progress">
+      <li data-step="order" aria-current="step"><span class="flow-mark" aria-hidden="true">1</span><span><strong>Find order</strong><small>Sample order data</small></span></li>
+      <li data-step="draft"><span class="flow-mark" aria-hidden="true">2</span><span><strong>Review draft</strong><small>n8n workflow</small></span></li>
+      <li data-step="case"><span class="flow-mark" aria-hidden="true">3</span><span><strong>Open case</strong><small>Salesforce simulator</small></span></li>
+    </ol>
 
     <div class="labs-grid">
       <Surface as="section" class="labs-chat" aria-labelledby="chat-title">
         <header class="labs-panel-head">
-          <h2 id="chat-title">Atlas Support</h2>
+          <div><h2 id="chat-title">Atlas Support</h2><p class="labs-mode" id="mode">Demo workspace</p></div>
           <button class="labs-text-button" id="reset" type="button" disabled>Reset demo</button>
         </header>
         <div class="labs-log" id="chat-log" role="log" aria-label="Conversation" tabindex="0">
-          <p class="labs-bubble">Hi, I’m the Atlas support assistant. Ask me about a sample order or tell me what’s missing from a delivery.</p>
+          <div class="labs-turn" data-speaker="atlas"><span class="labs-speaker">Atlas</span><p>Hi. What can I help you with today?</p></div>
         </div>
         <div class="labs-compose">
           <p class="labs-status" id="status" role="status"></p>
+          <a class="labs-review" id="review-link" href="#case-title" hidden>Review the case draft ↓</a>
           <div class="labs-suggestions" aria-label="Sample messages">
-            <button class="chip" type="button" disabled data-message="Where’s order AT-1042?">Check order AT-1042</button>
-            <button class="chip" type="button" disabled data-message="I received only 8 of 10 units on order AT-1042.">Report 2 missing units</button>
+            <button class="chip" type="button" disabled data-message="Where’s order AT-1042?">Track AT-1042</button>
+            <button class="chip" type="button" disabled data-message="The box for AT-1042 had eight sensors, but the packing slip said ten.">Report a shortage</button>
           </div>
           <form class="field labs-form" id="chat-form">
             <label for="message">Your message</label>
             <div class="labs-input-row">
-              <input type="text" id="message" maxlength="400" placeholder="Ask about a sample order" required disabled aria-describedby="sample-data">
+              <input type="text" id="message" maxlength="400" placeholder="Ask Atlas…" required disabled aria-describedby="sample-data">
               <button class="btn btn-sm" id="send" type="submit" disabled>Send</button>
             </div>
           </form>
-          <p id="sample-data" class="labs-note">Use fictional data only. Try order AT-1042 or AT-1038.</p>
+          <p id="sample-data" class="labs-note">Fictional data only · AT-1042 or AT-1038</p>
           <noscript>Enable JavaScript to run this demo.</noscript>
         </div>
       </Surface>
 
       <Surface as="aside" class="labs-records" aria-labelledby="records-title">
-        <header class="labs-panel-head"><h2 id="records-title">Workflow result</h2></header>
+        <header class="labs-panel-head"><h2 id="records-title">Case workspace</h2><span class="labs-pill">Simulation</span></header>
         <div class="labs-records-body">
           <section aria-labelledby="order-title">
-            <h3 id="order-title">Sample order</h3>
-            <p id="order-empty" class="labs-note">Look up an order to see its details here.</p>
+            <h3 id="order-title">Order</h3>
+            <p id="order-empty" class="labs-placeholder">Awaiting lookup</p>
             <dl id="order" class="labs-details" hidden></dl>
           </section>
 
           <section aria-labelledby="case-title">
-            <h3 id="case-title">Salesforce case simulator</h3>
-            <p id="case-empty" class="labs-note">Report a shortage to preview a case before opening it.</p>
+            <h3 id="case-title">Salesforce case</h3>
+            <p id="case-empty" class="labs-placeholder">Awaiting a reported issue</p>
             <div id="case-record" hidden>
+              <p class="labs-pill" id="case-state"></p>
+              <div class="labs-quantity" id="quantity" aria-label="Shipment quantities" role="group">
+                <div aria-hidden="true"><span id="quantity-fill"></span></div>
+                <p id="quantity-label"></p>
+              </div>
               <dl id="case-details" class="labs-details"></dl>
               <p id="case-description" class="labs-description"></p>
               <div class="labs-case-actions" id="case-actions" hidden>
@@ -66,7 +78,6 @@ import "../styles/labs.css";
       </Surface>
     </div>
 
-    <p class="labs-footer">n8n handles the order lookup and case creation using simulated Salesforce data.</p>
   </main>
   <script>
     import "../scripts/labs.js";
