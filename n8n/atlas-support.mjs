@@ -40,6 +40,7 @@ export function runAtlasSupport({ action, message, interpretation, state, nextCa
   }
 
   const receivedText = message.match(new RegExp(`\\b(?:received|got|counted|arrived with|box (?:for AT[-\\s]?\\d{4} )?(?:had|held|contained))\\s+(?:only\\s+)?(${count})\\b`, "i"))?.[1]
+    ?? message.match(new RegExp(`\\bonly\\s+(${count})(?:\\s+(?:units?|items?|sensors?|meters?))?\\s+arrived\\b`, "i"))?.[1]
     ?? message.match(new RegExp(`^\\s*(${count})(?:\\s+(?:units?|items?))?\\s*[.!]?$`, "i"))?.[1];
   const missingText = message.match(new RegExp(`\\b(${count})\\s+(?:(?:units?|items?|sensors?|meters?)\\s+)?(?:are\\s+|were\\s+)?missing\\b`, "i"))?.[1]
     ?? message.match(new RegExp(`\\bmissing\\s+(${count})\\b`, "i"))?.[1];

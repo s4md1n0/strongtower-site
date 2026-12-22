@@ -16,7 +16,7 @@ import "../styles/labs.css";
 
     <ol class="labs-flow" aria-label="Workflow progress">
       <li data-step="order" aria-current="step"><span class="flow-mark" aria-hidden="true">1</span><span><strong>Find order</strong><small>Sample order data</small></span></li>
-      <li data-step="draft"><span class="flow-mark" aria-hidden="true">2</span><span><strong>Review draft</strong><small>n8n workflow</small></span></li>
+      <li data-step="draft"><span class="flow-mark" aria-hidden="true">2</span><span><strong>Draft case</strong><small>n8n workflow</small></span></li>
       <li data-step="case"><span class="flow-mark" aria-hidden="true">3</span><span><strong>Open case</strong><small>Salesforce simulator</small></span></li>
     </ol>
 
@@ -32,9 +32,9 @@ import "../styles/labs.css";
         <div class="labs-compose">
           <p class="labs-status" id="status" role="status"></p>
           <a class="labs-review" id="review-link" href="#case-title" hidden>Review the case draft ↓</a>
-          <div class="labs-suggestions" aria-label="Sample messages">
+          <div class="labs-suggestions" id="suggestions" role="group" aria-label="Sample messages">
             <button class="chip" type="button" disabled data-message="Where’s order AT-1042?">Track AT-1042</button>
-            <button class="chip" type="button" disabled data-message="The box for AT-1042 had eight sensors, but the packing slip said ten.">Report a shortage</button>
+            <button class="chip" type="button" disabled data-message="Where’s order AT-1038?">Track AT-1038</button>
           </div>
           <form class="field labs-form" id="chat-form">
             <label for="message">Your message</label>
@@ -58,10 +58,10 @@ import "../styles/labs.css";
           </section>
 
           <section aria-labelledby="case-title">
-            <h3 id="case-title">Salesforce case</h3>
+            <h3 id="case-title" tabindex="-1">Salesforce case</h3>
             <p id="case-empty" class="labs-placeholder">Awaiting a reported issue</p>
             <div id="case-record" hidden>
-              <p class="labs-pill" id="case-state"></p>
+              <p class="labs-pill" id="case-state" role="status"></p>
               <div class="labs-quantity" id="quantity" aria-label="Shipment quantities" role="group">
                 <div aria-hidden="true"><span id="quantity-fill"></span></div>
                 <p id="quantity-label"></p>

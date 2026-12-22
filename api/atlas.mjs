@@ -121,7 +121,10 @@ export default {
       const value = Buffer.from(JSON.stringify({
         state, turns: session.turns + 1, expires: session.expires,
       })).toString("base64url");
-      return response({ reply, order, draft, supportCase, token: `${value}.${signature(value, secret)}`, interpretedByAI: Boolean(interpretation) });
+      return response({
+        reply, order, draft, supportCase, awaiting: state.awaiting,
+        token: `${value}.${signature(value, secret)}`, interpretedByAI: Boolean(interpretation),
+      });
     } catch {
       return response({ error: "The demo workflow didn’t respond. Try again in a moment." }, 502);
     }

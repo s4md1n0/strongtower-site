@@ -46,6 +46,8 @@ Atlas Industries is a fictional manufacturer. The demo at `/labs` checks sample 
 1. Export the importable n8n workflow with `node n8n/export-atlas.mjs > atlas-workflow.json`. Import it into n8n.
 2. Attach a Header Auth credential to the webhook node. Use `X-Atlas-Token` as the header name and a randomly generated secret as the value. Publish the workflow and copy its production webhook URL.
 3. In the StrongTower Vercel project, set `ATLAS_N8N_URL` to that webhook URL and `ATLAS_N8N_TOKEN` to the Header Auth secret. Scope these variables to the preview branch during testing. Redeploy that branch after setting them.
-4. Try order `AT-1042`, then report that only eight units arrived. Check that the workflow drafts a case, waits for confirmation, and returns the case with status **New** after you approve it.
+4. Track either sample order, select **Report a shortage**, and give a sample count when Atlas asks. Review the subject and quantities in the draft, then open the simulated case and check that its status is **New**. For a typed example, try `AT-1042` and report that only eight units arrived.
+
+Open `/labs?sample=1` on localhost or a Vercel preview to try the same flow with the bundled workflow.
 
 For AI-assisted interpretation, set `ATLAS_AI_MODEL` to an AI Gateway model ID. The function uses `AI_GATEWAY_API_KEY` or Vercel's OIDC token when configured. Sample prompts and common phrasing also work through the n8n rules. AI output can suggest an intent or extract an order ID and count. The workflow looks up the actual sample data and requires a separate confirmation to open a case.

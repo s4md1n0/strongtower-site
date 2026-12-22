@@ -9,7 +9,9 @@ const mode = document.querySelector("#mode");
 const reset = document.querySelector("#reset");
 const confirm = document.querySelector("#confirm");
 const discard = document.querySelector("#discard");
-const suggestions = [...document.querySelectorAll("[data-message]")];
+const suggestions = document.querySelector("#suggestions");
+const suggestionButtons = [...suggestions.querySelectorAll("[data-message]")];
+const lookupPrompts = suggestionButtons.map(button => [button.textContent, button.dataset.message]);
 const orderDetails = document.querySelector("#order");
 const orderEmpty = document.querySelector("#order-empty");
 const records = document.querySelector("#case-record");
@@ -18,6 +20,7 @@ const caseDetails = document.querySelector("#case-details");
 const description = document.querySelector("#case-description");
 const caseActions = document.querySelector("#case-actions");
 const reviewLink = document.querySelector("#review-link");
+const caseTitle = document.querySelector("#case-title");
 const caseState = document.querySelector("#case-state");
 const quantityFill = document.querySelector("#quantity-fill");
 const quantityLabel = document.querySelector("#quantity-label");
@@ -32,7 +35,7 @@ let sampleState;
 let busy = false;
 
 function controls() {
-  [input, send, reset, confirm, discard, ...suggestions].forEach(control => { control.disabled = busy; });
+  [input, send, reset, confirm, discard, ...suggestionButtons].forEach(control => { control.disabled = busy; });
 }
 
 function append(text, speaker) {
@@ -53,9 +56,9 @@ function renderProgress(order, draft, supportCase) {
   const complete = supportCase ? 3 : draft ? 2 : order ? 1 : 0;
   for (const [index, step] of steps.entries()) {
     step.dataset.complete = String(index < complete);
-    step.toggleAttribute("data-active", index === complete);
     if (index === complete) step.setAttribute("aria-current", "step");
     else step.removeAttribute("aria-current");
+    step.querySelector(".flow-mark").textContent = index < complete ? "✓" : index + 1;
   }
 }
 
@@ -71,8 +74,29 @@ function showDetails(target, entries) {
   }));
 }
 
-function renderRecords(order, draft, supportCase) {
+function renderSuggestions(order, draft, supportCase, awaiting) {
+  suggestions.hidden = Boolean(draft || supportCase);
+  if (suggestions.hidden) return;
+
+  let prompts = lookupPrompts;
+  if (order) {
+    const sampleCount = order.quantity - 1;
+    const shortagePrompt = awaiting === "received"
+      ? [`Say ${sampleCount} units arrived`, `Only ${sampleCount} units arrived.`]
+      : ["Report a shortage", `There are items missing from order ${order.id}.`];
+    prompts = [shortagePrompt, lookupPrompts.find(([, message]) => !message.includes(order.id))];
+  }
+
+  suggestionButtons.forEach((button, index) => {
+    const [label, message] = prompts[index];
+    button.textContent = label;
+    button.dataset.message = message;
+  });
+}
+
+function renderRecords(order, draft, supportCase, awaiting) {
   renderProgress(order, draft, supportCase);
+  renderSuggestions(order, draft, supportCase, awaiting);
   if (order) {
     orderEmpty.hidden = true;
     orderDetails.hidden = false;
@@ -89,11 +113,11 @@ function renderRecords(order, draft, supportCase) {
   caseActions.hidden = !draft;
   reviewLink.hidden = !draft;
   if (!record) return;
-  caseState.textContent = supportCase ? `Open · ${supportCase.id}` : "Draft · awaiting confirmation";
+  caseState.textContent = supportCase ? `${supportCase.status} · ${supportCase.id}` : "Draft · awaiting confirmation";
   caseState.dataset.open = String(Boolean(supportCase));
   quantityFill.style.inlineSize = `${record.received / record.ordered * 100}%`;
   quantityLabel.textContent = `${record.received} of ${record.ordered} received · ${record.missing} missing`;
-  showDetails(caseDetails, [["Order", record.orderId], ["Item", record.item],
+  showDetails(caseDetails, [["Subject", record.subject], ["Order", record.orderId], ["Item", record.item],
     ...(supportCase ? [["Priority", record.priority]] : [])]);
   description.textContent = record.description;
 }
@@ -104,7 +128,7 @@ function sampleTurn(action, message) {
   });
   sampleState = result.state;
   mode.textContent = "Sample mode · local workflow";
-  return { ...result, reply: result.message };
+  return { ...result, reply: result.message, awaiting: result.state.awaiting };
 }
 
 async function requestTurn(action, message) {
@@ -138,15 +162,17 @@ async function turn(action, message, label) {
   try {
     const result = await requestTurn(action, message);
     append(result.reply, "atlas");
-    renderRecords(result.order, result.draft, result.supportCase);
+    renderRecords(result.order, result.draft, result.supportCase, result.awaiting);
     status.textContent = result.draft ? "Case draft ready for review." : "";
+    if (action === "confirm" && result.supportCase) caseTitle.focus({ preventScroll: true });
   } catch (error) {
     append(error.message, "error");
     status.textContent = "";
   } finally {
     busy = false;
     controls();
-    if (action === "message") input.focus({ preventScroll: true });
+    if (action === "message" || (action === "cancel" && caseActions.hidden)) input.focus({ preventScroll: true });
+    else if (!caseActions.hidden) (action === "confirm" ? confirm : discard).focus({ preventScroll: true });
   }
 }
 
@@ -158,7 +184,7 @@ form.addEventListener("submit", event => {
   turn("message", message);
 });
 
-for (const button of suggestions) {
+for (const button of suggestionButtons) {
   button.addEventListener("click", () => turn("message", button.dataset.message));
 }
 
